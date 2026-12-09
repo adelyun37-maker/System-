@@ -1,0 +1,772 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII user account profile, employee linkage, status flags, and assigned RBAC role code.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9._\\-]+$" },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeNumber": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roleCode": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9_]+$" },
+        "assignedDepartmentId": { "type": "string", "maxLength": 64 },
+        "assignedSiteId": { "type": "string", "maxLength": 64 },
+        "assignedUnitId": { "type": "string", "maxLength": 64 },
+        "approvalStatus": { "type": "string", "enum": ["pending_approval", "approved", "rejected"] },
+        "registrationStatus": { "type": "string", "enum": ["pending_approval", "approved", "rejected"] },
+        "emailVerified": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "isLocked": { "type": "boolean" },
+        "mustChangePassword": { "type": "boolean" },
+        "profileCompleted": { "type": "boolean" },
+        "profileCompletedAt": { "type": "string", "format": "date-time" },
+        "authUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "roleCode", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "PII-isolated private contact information readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "nationalId": { "type": "string", "maxLength": 32 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 32 },
+        "addressAr": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Authoritative admin role registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "WorkLocation": {
+      "title": "WorkLocation",
+      "description": "Authorized GPS geofence work location linked to organizational branch and department.",
+      "type": "object",
+      "properties": {
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 24 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "deletedByUid": { "type": "string", "maxLength": 128 },
+        "deletedByName": { "type": "string", "maxLength": 140 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["locationId", "nameAr", "nameEn", "latitude", "longitude", "radiusMeters", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "GPS-verified attendance punch metadata record (excluding large media blobs).",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "maxLength": 64 },
+        "supervisorId": { "type": "string", "maxLength": 64 },
+        "employeeNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "workLocationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attendanceDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "punchType": { "type": "string", "enum": ["check_in", "check_out"] },
+        "punchedAt": { "type": "string", "maxLength": 40 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "gpsAccuracyMeters": { "type": "number" },
+        "distanceMeters": { "type": "number" },
+        "status": { "type": "string", "enum": ["accepted", "rejected"] },
+        "isBatch": { "type": "boolean" },
+        "isOnTime": { "type": "boolean" },
+        "photoId": { "type": "string", "maxLength": 128 },
+        "rejectionReasonAr": { "type": "string", "maxLength": 300 },
+        "rejectionReasonEn": { "type": "string", "maxLength": 300 },
+        "faceMatchStatus": { "type": "string", "enum": ["verified", "mismatch", "no_profile_photo", "skipped"] },
+        "faceMatchScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordId", "ownerUid", "employeeNumber", "employeeName", "workLocationId", "attendanceDate", "punchType", "latitude", "longitude", "gpsAccuracyMeters", "distanceMeters", "status", "isBatch", "createdAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Personnel leave request synchronized to Firestore.",
+      "type": "object",
+      "properties": {
+        "leaveId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "maxLength": 64 },
+        "employeeNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "leaveTypeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "totalDays": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 64 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["leaveId", "ownerUid", "employeeNumber", "employeeName", "leaveTypeId", "startDate", "endDate", "totalDays", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "EmployeeRecord": {
+      "title": "EmployeeRecord",
+      "description": "Personnel HR, assignment, and compensation record managed by admins.",
+      "type": "object",
+      "properties": {
+        "empId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeNumber": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nationalId": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "fullNameAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fullNameEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "rankAr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rankEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "branchId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "unitId": { "type": "string", "maxLength": 64 },
+        "jobTitleId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "workLocationId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "shiftId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "baseSalary": { "type": "number" },
+        "housingAllowance": { "type": "number" },
+        "transportAllowance": { "type": "number" },
+        "fieldAllowance": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "on_leave", "suspended"] },
+        "joinDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "photoUrl": { "type": "string", "format": "uri", "maxLength": 1024 },
+        "photoStoragePath": { "type": "string", "maxLength": 300 },
+        "administrativeNotes": { "type": "string", "maxLength": 500 },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "deletedByUid": { "type": "string", "maxLength": 128 },
+        "deletedByName": { "type": "string", "maxLength": 140 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["empId", "employeeNumber", "nationalId", "fullNameAr", "fullNameEn", "rankAr", "rankEn", "phone", "email", "branchId", "departmentId", "jobTitleId", "workLocationId", "shiftId", "baseSalary", "housingAllowance", "transportAllowance", "fieldAllowance", "status", "joinDate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "FcmDeviceToken": {
+      "title": "FcmDeviceToken",
+      "description": "Firebase Cloud Messaging device push token registered per authenticated employee browser/PWA session.",
+      "type": "object",
+      "properties": {
+        "tokenId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeNumber": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "token": { "type": "string", "minLength": 10, "maxLength": 4096 },
+        "platform": { "type": "string", "enum": ["web", "android", "pwa"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tokenId", "ownerUid", "employeeId", "employeeNumber", "token", "platform", "isActive", "createdAt", "updatedAt"]
+    },
+    "PushNotification": {
+      "title": "PushNotification",
+      "description": "Real-time FCM and Firestore push notification targeted to personnel on leave approval or attendance status update.",
+      "type": "object",
+      "properties": {
+        "notifId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetEmployeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "targetEmployeeNumber": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["leave_decision", "attendance_status", "system"] },
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "bodyAr": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "statusBadge": { "type": "string", "maxLength": 40 },
+        "isRead": { "type": "boolean" },
+        "fcmDelivered": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notifId", "senderUid", "targetOwnerUid", "targetEmployeeId", "targetEmployeeNumber", "category", "titleAr", "titleEn", "bodyAr", "bodyEn", "isRead", "fcmDelivered", "createdAt"]
+    },
+    "BiometricCredential": {
+      "title": "BiometricCredential",
+      "description": "Public WebAuthn / device biometric passkey binding metadata owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "credId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "credentialId": { "type": "string", "minLength": 8, "maxLength": 512 },
+        "mode": { "type": "string", "enum": ["webauthn_platform", "simulated_preview"] },
+        "deviceLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "isActive": { "type": "boolean" },
+        "lastUsedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["credId", "ownerUid", "userId", "credentialId", "mode", "deviceLabel", "isActive", "createdAt", "updatedAt"]
+    },
+    "BranchEntity": {
+      "title": "BranchEntity",
+      "description": "Top-level camp or regional command sector in the organizational hierarchy.",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "cityAr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "cityEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "deletedByUid": { "type": "string", "maxLength": 128 },
+        "deletedByName": { "type": "string", "maxLength": 140 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["branchId", "code", "nameAr", "nameEn", "cityAr", "cityEn", "updatedAt"]
+    },
+    "DepartmentEntity": {
+      "title": "DepartmentEntity",
+      "description": "Organizational directorate or nested sub-section with optional default administrative site.",
+      "type": "object",
+      "properties": {
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "parentDepartmentId": { "type": "string", "maxLength": 64 },
+        "level": { "type": "string", "enum": ["directorate", "section"] },
+        "defaultSiteId": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "managerEmployeeId": { "type": "string", "maxLength": 64 },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "deletedByUid": { "type": "string", "maxLength": 128 },
+        "deletedByName": { "type": "string", "maxLength": 140 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["departmentId", "branchId", "code", "nameAr", "nameEn", "updatedAt"]
+    },
+    "AdministrativeUnitEntity": {
+      "title": "AdministrativeUnitEntity",
+      "description": "Sub-unit or operational section under a department linked to an administrative site.",
+      "type": "object",
+      "properties": {
+        "unitId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "siteId": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "commanderEmployeeId": { "type": "string", "maxLength": 64 },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "maxLength": 40 },
+        "deletedByUid": { "type": "string", "maxLength": 128 },
+        "deletedByName": { "type": "string", "maxLength": 140 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["unitId", "departmentId", "code", "nameAr", "nameEn", "updatedAt"]
+    },
+    "AbsenceReasonEntity": {
+      "title": "AbsenceReasonEntity",
+      "description": "Configured absence, sick, official assignment, and suspension reason catalog.",
+      "type": "object",
+      "properties": {
+        "reasonId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["ABSENT", "SICK", "LEAVE", "OFFICIAL_ASSIGNMENT", "SUSPENDED"] },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reasonId", "code", "nameAr", "nameEn", "category", "isActive", "updatedAt"]
+    },
+    "AttendanceSessionEntity": {
+      "title": "AttendanceSessionEntity",
+      "description": "Daily roll-call session per date, period (morning/evening/night), and administrative site.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attendanceDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "period": { "type": "string", "enum": ["morning", "evening", "night"] },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "workflowStatus": { "type": "string", "enum": ["DRAFT", "SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "CLOSED"] },
+        "officerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "duplicateOverrideReason": { "type": "string", "maxLength": 400 },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "lockVersion": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "attendanceDate", "period", "siteId", "workflowStatus", "officerUid", "officerName", "lockVersion", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecordEntity": {
+      "title": "AttendanceRecordEntity",
+      "description": "Individual personnel roll-call status line inside a roll-call session.",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "attendanceDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "period": { "type": "string", "enum": ["morning", "evening", "night"] },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LEAVE", "SICK", "OFFICIAL_ASSIGNMENT", "SUSPENDED", "NOT_RECORDED"] },
+        "absenceReasonId": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "medicalNotes": { "type": "string", "maxLength": 500 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 140 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "revisionsJson": { "type": "string", "maxLength": 4000 },
+        "recordedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordId", "sessionId", "employeeId", "siteId", "departmentId", "attendanceDate", "period", "status", "approvalStatus", "updatedAt"]
+    },
+    "HolidayEntity": {
+      "title": "HolidayEntity",
+      "description": "Official holiday calendar entry.",
+      "type": "object",
+      "properties": {
+        "holidayId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "isOfficial": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["holidayId", "nameAr", "nameEn", "date", "endDate", "isOfficial", "updatedAt"]
+    },
+    "ApprovalEntity": {
+      "title": "ApprovalEntity",
+      "description": "Approval workflow ticket for leave, overtime, advance, and field device requests.",
+      "type": "object",
+      "properties": {
+        "approvalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entityType": { "type": "string", "enum": ["leave", "overtime", "advance", "device"] },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "requesterEmployeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "summaryAr": { "type": "string", "maxLength": 500 },
+        "summaryEn": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "decidedBy": { "type": "string", "maxLength": 128 },
+        "decidedAt": { "type": "string", "maxLength": 40 },
+        "decisionNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["approvalId", "entityType", "entityId", "status", "updatedAt"]
+    },
+    "AuditLogEntity": {
+      "title": "AuditLogEntity",
+      "description": "Immutable audit log entry including post-close exceptional roll-call revisions.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entity": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "outcome": { "type": "string", "enum": ["allowed", "denied"] },
+        "changesSummary": { "type": "string", "maxLength": 500 },
+        "detailsAr": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "detailsEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorName", "action", "entity", "entityId", "detailsAr", "detailsEn", "createdAt"]
+    },
+    "SystemSettingsEntity": {
+      "title": "SystemSettingsEntity",
+      "description": "System policies and 3-period roll-call schedule settings.",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "orgNameAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "orgNameEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "divisionCode": { "type": "string", "maxLength": 32 },
+        "defaultLanguage": { "type": "string", "enum": ["ar", "en"] },
+        "gpsMaxAccuracyMeters": { "type": "number" },
+        "selfieRequired": { "type": "boolean" },
+        "defaultOvertimeMultiplier": { "type": "number" },
+        "requirePasswordChangeOnFirstLogin": { "type": "boolean" },
+        "otpTtlSeconds": { "type": "number" },
+        "otpMaxAttempts": { "type": "number" },
+        "otpResendCooldownSeconds": { "type": "number" },
+        "maxFailedLoginAttempts": { "type": "number" },
+        "fcmEnabled": { "type": "boolean" },
+        "fcmVapidKey": { "type": "string", "maxLength": 512 },
+        "biometricStepUpRequired": { "type": "boolean" },
+        "biometricStepUpTtlMinutes": { "type": "number" },
+        "periodSchedulesJson": { "type": "string", "maxLength": 4096 },
+        "autoRemindIncompleteSessions": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingId", "orgNameAr", "orgNameEn", "updatedByUid", "updatedAt"]
+    },
+    "RoleEntity": {
+      "title": "RoleEntity",
+      "description": "RBAC role definition and module permission matrix.",
+      "type": "object",
+      "properties": {
+        "roleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9_]+$" },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "descriptionAr": { "type": "string", "maxLength": 400 },
+        "descriptionEn": { "type": "string", "maxLength": 400 },
+        "isSystem": { "type": "boolean" },
+        "permissionsJson": { "type": "string", "minLength": 2, "maxLength": 8192 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleId", "code", "nameAr", "nameEn", "isSystem", "permissionsJson", "updatedAt"]
+    },
+    "UserPermissionOverrideEntity": {
+      "title": "UserPermissionOverrideEntity",
+      "description": "Per-user granular permission allow/deny override.",
+      "type": "object",
+      "properties": {
+        "overrideId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "module": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "effect": { "type": "string", "enum": ["grant", "revoke", "default"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["overrideId", "userId", "module", "action", "effect", "updatedAt"]
+    },
+    "JobTitleEntity": {
+      "title": "JobTitleEntity",
+      "description": "Standardized military/civilian job title and grade catalog.",
+      "type": "object",
+      "properties": {
+        "jobTitleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "grade": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobTitleId", "titleAr", "titleEn", "grade", "updatedAt"]
+    },
+    "ShiftEntity": {
+      "title": "ShiftEntity",
+      "description": "Duty shift schedule and grace period configuration.",
+      "type": "object",
+      "properties": {
+        "shiftId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 24 },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "startTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "endTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "graceMinutes": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shiftId", "nameAr", "nameEn", "startTime", "endTime", "graceMinutes", "updatedAt"]
+    },
+    "LeaveBalanceEntity": {
+      "title": "LeaveBalanceEntity",
+      "description": "Annual leave balance entitlement and consumption tracker per employee.",
+      "type": "object",
+      "properties": {
+        "balanceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "leaveTypeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "year": { "type": "number" },
+        "entitledDays": { "type": "number" },
+        "usedDays": { "type": "number" },
+        "pendingDays": { "type": "number" },
+        "remainingDays": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["balanceId", "employeeId", "leaveTypeId", "year", "entitledDays", "usedDays", "pendingDays", "remainingDays", "updatedAt"]
+    },
+    "OvertimeRequestEntity": {
+      "title": "OvertimeRequestEntity",
+      "description": "Overtime duty claim submitted for approval.",
+      "type": "object",
+      "properties": {
+        "overtimeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "workDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "hours": { "type": "number" },
+        "multiplier": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["overtimeId", "ownerUid", "employeeId", "workDate", "hours", "multiplier", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AdvanceEntity": {
+      "title": "AdvanceEntity",
+      "description": "Personnel financial advance and monthly installment schedule.",
+      "type": "object",
+      "properties": {
+        "advanceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amount": { "type": "number" },
+        "installmentsCount": { "type": "number" },
+        "monthlyInstallment": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "installmentsJson": { "type": "string", "maxLength": 8192 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["advanceId", "ownerUid", "employeeId", "amount", "installmentsCount", "monthlyInstallment", "paidAmount", "remainingAmount", "reason", "status", "installmentsJson", "createdAt", "updatedAt"]
+    },
+    "PayrollRunEntity": {
+      "title": "PayrollRunEntity",
+      "description": "Monthly payroll run summary and serialized employee line items.",
+      "type": "object",
+      "properties": {
+        "payrollId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "month": { "type": "string", "minLength": 7, "maxLength": 7 },
+        "status": { "type": "string", "enum": ["draft", "paid"] },
+        "totalGross": { "type": "number" },
+        "totalDeductions": { "type": "number" },
+        "totalAdvanceRecovered": { "type": "number" },
+        "totalNet": { "type": "number" },
+        "employeeCount": { "type": "number" },
+        "itemsJson": { "type": "string", "maxLength": 65536 },
+        "generatedAt": { "type": "string", "maxLength": 40 },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["payrollId", "month", "status", "totalGross", "totalDeductions", "totalAdvanceRecovered", "totalNet", "employeeCount", "itemsJson", "generatedAt", "updatedAt"]
+    },
+    "AttendanceDeviceEntity": {
+      "title": "AttendanceDeviceEntity",
+      "description": "Field attendance smartphone/tablet enrollment record.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "deviceUid": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "deviceModel": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "osVersion": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "approved", "revoked"] },
+        "registeredAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "employeeId", "deviceUid", "deviceModel", "osVersion", "status", "registeredAt", "updatedAt"]
+    },
+    "NotificationRecordEntity": {
+      "title": "NotificationRecordEntity",
+      "description": "Persisted in-app notification feed item (individual, group, or broadcast).",
+      "type": "object",
+      "properties": {
+        "notifId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "maxLength": 64 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderNameAr": { "type": "string", "maxLength": 140 },
+        "senderNameEn": { "type": "string", "maxLength": 140 },
+        "audienceType": { "type": "string", "maxLength": 32 },
+        "audienceLabelAr": { "type": "string", "maxLength": 160 },
+        "audienceLabelEn": { "type": "string", "maxLength": 160 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "viaFcm": { "type": "boolean" },
+        "category": { "type": "string", "enum": ["security", "attendance", "approval", "payroll", "system"] },
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "bodyAr": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["notifId", "userId", "category", "titleAr", "titleEn", "bodyAr", "bodyEn", "isRead", "createdAt"]
+    },
+    "SystemBackupEntity": {
+      "title": "SystemBackupEntity",
+      "description": "Immutable admin-created central cloud backup snapshot with checksum and serialized operational collections.",
+      "type": "object",
+      "properties": {
+        "backupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "triggerType": { "type": "string", "enum": ["manual", "auto", "pre_restore"] },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "recordCountsJson": { "type": "string", "minLength": 2, "maxLength": 4096 },
+        "payloadJson": { "type": "string", "minLength": 2, "maxLength": 880000 },
+        "checksum": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "sizeBytes": { "type": "number" },
+        "appVersion": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["backupId", "label", "triggerType", "createdByUid", "createdByName", "recordCountsJson", "payloadJson", "checksum", "sizeBytes", "appVersion", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Non-PII public profile and role mapping for authenticated users."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "PII-isolated private email and phone contact info."
+    },
+    "/users/{userId}/biometric_credentials/{credId}": {
+      "schema": { "$ref": "#/entities/BiometricCredential" },
+      "description": "Enrolled WebAuthn fingerprint/passkey public metadata owned by the user."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin authorization registry."
+    },
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/RoleEntity" },
+      "description": "RBAC roles and permission matrices."
+    },
+    "/user_permission_overrides/{overrideId}": {
+      "schema": { "$ref": "#/entities/UserPermissionOverrideEntity" },
+      "description": "Granular per-user permission overrides."
+    },
+    "/employees/{empId}": {
+      "schema": { "$ref": "#/entities/EmployeeRecord" },
+      "description": "Personnel directory records managed by authorized administrators and field roll-call supervisors."
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/BranchEntity" },
+      "description": "Main camps and regional sectors forming the top tier of the organizational hierarchy."
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/DepartmentEntity" },
+      "description": "Organizational directorates and nested sections."
+    },
+    "/administrative_units/{unitId}": {
+      "schema": { "$ref": "#/entities/AdministrativeUnitEntity" },
+      "description": "Administrative sub-units linking departments to sites and personnel."
+    },
+    "/job_titles/{jobTitleId}": {
+      "schema": { "$ref": "#/entities/JobTitleEntity" },
+      "description": "Standardized job titles and grades."
+    },
+    "/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/ShiftEntity" },
+      "description": "Work shift schedules and grace windows."
+    },
+    "/sites/{siteId}": {
+      "schema": { "$ref": "#/entities/WorkLocation" },
+      "description": "Administrative roll-call sites synced with geofence locations."
+    },
+    "/work_locations/{locationId}": {
+      "schema": { "$ref": "#/entities/WorkLocation" },
+      "description": "Authorized GPS geofence locations."
+    },
+    "/attendance_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSessionEntity" },
+      "description": "Daily 3-period roll-call session headers with workflow lock enforcement."
+    },
+    "/attendance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecordEntity" },
+      "description": "Daily roll-call personnel status records linked to attendance_sessions."
+    },
+    "/absence_reasons/{reasonId}": {
+      "schema": { "$ref": "#/entities/AbsenceReasonEntity" },
+      "description": "Predefined absence, sick, official assignment, and suspension reason catalog."
+    },
+    "/attendance_logs/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceLog" },
+      "description": "GPS attendance punch records."
+    },
+    "/attendance_devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/AttendanceDeviceEntity" },
+      "description": "Registered field attendance devices."
+    },
+    "/leave_requests/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Leave requests submitted by personnel."
+    },
+    "/leave_balances/{balanceId}": {
+      "schema": { "$ref": "#/entities/LeaveBalanceEntity" },
+      "description": "Employee annual leave balance allocations."
+    },
+    "/holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/HolidayEntity" },
+      "description": "Official institutional and national holidays."
+    },
+    "/overtime_requests/{overtimeId}": {
+      "schema": { "$ref": "#/entities/OvertimeRequestEntity" },
+      "description": "Overtime work requests."
+    },
+    "/advances/{advanceId}": {
+      "schema": { "$ref": "#/entities/AdvanceEntity" },
+      "description": "Employee financial advances and installment plans."
+    },
+    "/payroll_runs/{payrollId}": {
+      "schema": { "$ref": "#/entities/PayrollRunEntity" },
+      "description": "Monthly payroll drafts and disbursed runs."
+    },
+    "/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalEntity" },
+      "description": "Approval workflow tracking records."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntity" },
+      "description": "Append-only immutable system and roll-call audit trail."
+    },
+    "/system_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettingsEntity" },
+      "description": "Global roll-call period schedules and security policy parameters."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationRecordEntity" },
+      "description": "Persisted notifications archive synced across user sessions."
+    },
+    "/fcm_tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmDeviceToken" },
+      "description": "Device push notification tokens owned by authenticated users."
+    },
+    "/push_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/PushNotification" },
+      "description": "Real-time push notifications for leave approvals, roll-call workflows, and attendance updates."
+    },
+    "/system_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/SystemBackupEntity" },
+      "description": "Immutable central cloud backups restricted strictly to Super Admin and System Admin."
+    }
+  }
+}

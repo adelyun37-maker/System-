@@ -1,0 +1,6 @@
+{
+  "name": "قوات الطوارئ — الفرقة الثالثة | HRMS",
+  "description": "منظومة موارد بشرية متكاملة ثنائية اللغة لإدارة شؤون الأفراد، الحضور الجغرافي GPS وصور السيلفي، الإجازات، الرواتب، الموافقات، وحوكمة الصلاحيات.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

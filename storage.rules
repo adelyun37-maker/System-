@@ -1,0 +1,45 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny safety net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'adelyun37@gmail.com';
+    }
+
+    // Employee profile photos: /employees/{empId}/{fileName}
+    match /employees/{empId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isVerifiedAdminEmail()
+        && empId.matches('^[a-zA-Z0-9_\\-]+$')
+        && fileName.matches('^profile_[0-9]+\\.(jpg|jpeg|png|webp)$')
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isVerifiedAdminEmail()
+        && empId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Attendance check-in selfies: /attendance_selfies/{uid}/{fileName}
+    match /attendance_selfies/{uid}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isVerifiedAdminEmail());
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && fileName.matches('^selfie_[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$')
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isVerifiedAdminEmail();
+    }
+  }
+}
